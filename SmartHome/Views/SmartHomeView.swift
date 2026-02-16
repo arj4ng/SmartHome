@@ -47,6 +47,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #301 – Gerätetyp-Auswahl ]══════════════╗
 // MARK: ║ Picker für unterschiedliche Gerätetypen einbauen ║
 // MARK: ╚══════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #302 – Finales Hinzufügen ]══════════════════╗
+// MARK: ║ Neues Gerät aus Textfeld + ausgewähltem Typ erstellen ║
+// MARK: ╚═══════════════════════════════════════════════════════╝
 
 struct SmartHomeView: View {
     // Liste der initialen Smart-Home-Geräte
@@ -113,7 +117,7 @@ struct SmartHomeView: View {
                     }
                     .pickerStyle(.menu)
 
-                    // Fügt ein neues Gerät mit ausgewähltem Typ und Eingabetext hinzu
+                    // Fügt ein neues Gerät mit Name aus Textfeld und Typ aus Picker hinzu
                     Button("Hinzufügen") {
                         // Verhindert leere Gerätenamen
                         guard !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -125,7 +129,7 @@ struct SmartHomeView: View {
                         devices.append(newDevice)
 
                         // Feedback-Text aktualisieren und Eingabe zurücksetzen
-                        displayedText = "Gerät „\(inputText)“ hinzugefügt"
+                        displayedText = "Gerät „\(inputText)“ als \(selectedDeviceType.rawValue) hinzugefügt"
                         inputText = ""
                     }
                     .buttonStyle(.borderedProminent)
