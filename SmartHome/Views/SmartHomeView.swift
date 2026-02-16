@@ -63,6 +63,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #310 – SmartDevice View anzeigen ]═══════╗
 // MARK: ║ ForEach mit Binding und SmartDeviceView verwenden ║
 // MARK: ╚═══════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #312 – Weitere Geräte ]═════════════════════╗
+// MARK: ║ Zusätzliche Gerätetypen in Daten und UI unterstützen ║
+// MARK: ╚══════════════════════════════════════════════════════╝
 
 struct SmartHomeView: View {
     // Liste der initialen Smart-Home-Geräte
@@ -72,7 +76,13 @@ struct SmartHomeView: View {
         // Thermostat für die Heizung
         SmartDevice(name: "Heizung", type: .thermostat),
         // Schloss an der Haustür
-        SmartDevice(name: "Haustür", type: .lock)
+        SmartDevice(name: "Haustür", type: .lock),
+        // Zusätzlicher Gerätetyp: Lüfter
+        SmartDevice(name: "Schlafzimmerlüfter", type: .fan),
+        // Zusätzlicher Gerätetyp: Kamera
+        SmartDevice(name: "Eingangskamera", type: .camera),
+        // Zusätzlicher Gerätetyp: Steckdose
+        SmartDevice(name: "Küchensteckdose", type: .outlet)
     ]
 
     // State für die aktuelle Eingabe im Textfeld

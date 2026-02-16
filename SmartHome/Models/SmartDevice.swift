@@ -31,6 +31,10 @@ import Foundation
 // MARK: ╔═══[ TASK #301 – Gerätetyp-Auswahl ]════════════════╗
 // MARK: ║ DeviceType für Picker mit CaseIterable vorbereiten ║
 // MARK: ╚════════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #312 – Weitere Geräte ]═══════════════════════╗
+// MARK: ║ Neue Smart-Home-Gerätetypen ergänzen und bereitstellen ║
+// MARK: ╚════════════════════════════════════════════════════════╝
 
 // Unterschiedliche Gerätetypen im Smart Home
 enum DeviceType: String, CaseIterable, Identifiable {
@@ -40,6 +44,12 @@ enum DeviceType: String, CaseIterable, Identifiable {
     case thermostat = "Thermostat"
     // Repräsentiert ein Schlossgerät
     case lock = "Schloss"
+    // Repräsentiert eine smarte Steckdose
+    case outlet = "Steckdose"
+    // Repräsentiert einen Lüfter
+    case fan = "Lüfter"
+    // Repräsentiert eine Kamera
+    case camera = "Kamera"
 
     // Identifizierer für Picker/ForEach mit Enum-Werten
     var id: Self { self }

@@ -43,6 +43,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #311 – Temperatur Anzeige ]═══════════════╗
 // MARK: ║ Thermostat in der Raumansicht als Gauge darstellen ║
 // MARK: ╚════════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #312 – Weitere Geräte ]════════════════════╗
+// MARK: ║ Zusätzliche Gerätetypen in der Raumansicht anzeigen ║
+// MARK: ╚═════════════════════════════════════════════════════╝
 
 struct RoomView: View {
     // Binding für den Sichtbarkeits-State aus der Parent-View
@@ -152,6 +156,7 @@ struct RoomView: View {
         VStack(spacing: 8) {
             lightsRow
             thermostatsRow
+            extrasRow
             Spacer()
             locksRow
         }
@@ -222,6 +227,49 @@ struct RoomView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    private var extrasRow: some View {
+        HStack(spacing: 14) {
+            ForEach(devices) { device in
+                if device.type == .outlet || device.type == .fan || device.type == .camera {
+                    VStack(spacing: 4) {
+                        Image(systemName: roomIconName(for: device))
+                            .imageScale(.large)
+                            .foregroundStyle(roomIconColor(for: device))
+                        Text(device.name)
+                            .font(.caption2)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private func roomIconName(for device: SmartDevice) -> String {
+        switch device.type {
+        case .outlet:
+            return "powerplug.fill"
+        case .fan:
+            return "fanblades.fill"
+        case .camera:
+            return device.isOn ? "video.fill" : "video.slash.fill"
+        default:
+            return "questionmark.circle"
+        }
+    }
+
+    private func roomIconColor(for device: SmartDevice) -> Color {
+        switch device.type {
+        case .outlet:
+            return device.isOn ? .orange : .gray
+        case .fan:
+            return device.isOn ? .cyan : .gray
+        case .camera:
+            return device.isOn ? .red : .gray
+        default:
+            return .gray
+        }
     }
 }
 

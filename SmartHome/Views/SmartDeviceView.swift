@@ -23,6 +23,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #309 – SmartDevice View ]════════╗
 // MARK: ║ Geräteansicht mit typabhängiger Steuerung ║
 // MARK: ╚═══════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #312 – Weitere Geräte ]═══════════════════╗
+// MARK: ║ Zusätzliche Gerätetypen in der Geräte-View steuern ║
+// MARK: ╚════════════════════════════════════════════════════╝
 
 struct SmartDeviceView: View {
     // Binding auf ein einzelnes Gerät zum Anzeigen und Bearbeiten
@@ -48,7 +52,7 @@ struct SmartDeviceView: View {
 
             // Steuerungselemente je nach Gerätetyp
             switch device.type {
-            case .light:
+            case .light, .outlet, .fan:
                 Toggle("An", isOn: $device.isOn)
                     .tint(.yellow)
                     .foregroundStyle(Color.black.opacity(0.9))
@@ -66,6 +70,12 @@ struct SmartDeviceView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(device.isLocked ? .blue : .green)
+            case .camera:
+                Button(device.isOn ? "Kamera deaktivieren" : "Kamera aktivieren") {
+                    device.isOn.toggle()
+                }
+                .buttonStyle(.bordered)
+                .tint(device.isOn ? .red : .gray)
             }
         }
         .padding(12)
@@ -80,6 +90,9 @@ struct SmartDeviceView: View {
         case .light: return "lightbulb.fill"
         case .thermostat: return "thermometer.medium"
         case .lock: return device.isLocked ? "lock.fill" : "lock.open.fill"
+        case .outlet: return "powerplug.fill"
+        case .fan: return "fanblades.fill"
+        case .camera: return device.isOn ? "video.fill" : "video.slash.fill"
         }
     }
 
@@ -89,6 +102,9 @@ struct SmartDeviceView: View {
         case .light: return device.isOn ? .yellow : .gray
         case .thermostat: return device.isOn ? .red : .gray
         case .lock: return device.isLocked ? .blue : .green
+        case .outlet: return device.isOn ? .orange : .gray
+        case .fan: return device.isOn ? .cyan : .gray
+        case .camera: return device.isOn ? .red : .gray
         }
     }
 }
