@@ -27,8 +27,22 @@ import SwiftUI
 // MARK: ╔═══[ TASK #289 – Design Anpassungen ]════════╗
 // MARK: ║ Gesamtbild durch visuelle Details aufwerten ║
 // MARK: ╚═════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #294 – Geräte Array hinzufügen ]═══════╗
+// MARK: ║ SmartDevice-Array mit drei Startgeräten anlegen ║
+// MARK: ╚═════════════════════════════════════════════════╝
 
 struct SmartHomeView: View {
+    // Liste der initialen Smart-Home-Geräte
+    @State private var devices: [SmartDevice] = [
+        // Lichtgerät im Wohnzimmer
+        SmartDevice(name: "Wohnzimmerlicht", type: .light),
+        // Thermostat für die Heizung
+        SmartDevice(name: "Heizung", type: .thermostat),
+        // Schloss an der Haustür
+        SmartDevice(name: "Haustür", type: .lock)
+    ]
+
     // State für die aktuelle Eingabe im Textfeld
     @State private var inputText: String = ""
     // State für den Text, der nach Button-Klick angezeigt wird
