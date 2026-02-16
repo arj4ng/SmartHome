@@ -39,6 +39,14 @@ import SwiftUI
 // MARK: ╔═══[ TASK #296 – Hinzufügen Button ]═════════╗
 // MARK: ║ Button fügt neues Light-Gerät ins Array ein ║
 // MARK: ╚═════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #297 – Grid ]══════════════════════════╗
+// MARK: ║ Zwischen Listenansicht und Gridansicht wechseln ║
+// MARK: ╚═════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #301 – Gerätetyp-Auswahl ]══════════════╗
+// MARK: ║ Picker für unterschiedliche Gerätetypen einbauen ║
+// MARK: ╚══════════════════════════════════════════════════╝
 
 struct SmartHomeView: View {
     // Liste der initialen Smart-Home-Geräte
@@ -57,6 +65,10 @@ struct SmartHomeView: View {
     @State private var displayedText: String = ""
     // State für das Ein-/Ausblenden der Raumvorschau
     @State private var showRoomPreview: Bool = true
+    // State für den Wechsel zwischen Liste und Grid
+    @State private var showGridView: Bool = false
+    // State für den aktuell ausgewählten Gerätetyp im Picker
+    @State private var selectedDeviceType: DeviceType = .light
 
     var body: some View {
         ZStack {
@@ -90,15 +102,26 @@ struct SmartHomeView: View {
                         .foregroundColor(.black)
                         .textFieldStyle(.roundedBorder)
 
-                    // Fügt ein neues Light-Gerät mit dem Eingabetext als Namen hinzu
+                    // Picker für die Auswahl des Gerätetyps
+                    Picker("Gerätetyp", selection: $selectedDeviceType) {
+                        // Iteriert über alle Enum-Fälle
+                        ForEach(DeviceType.allCases) { deviceType in
+                            // Zeigt den Typ im Menü und bindet ihn als Auswahlwert
+                            Text(deviceType.rawValue)
+                                .tag(deviceType)
+                        }
+                    }
+                    .pickerStyle(.menu)
+
+                    // Fügt ein neues Gerät mit ausgewähltem Typ und Eingabetext hinzu
                     Button("Hinzufügen") {
                         // Verhindert leere Gerätenamen
                         guard !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                             return
                         }
 
-                        // Erstellt ein neues Lichtgerät und hängt es an die Liste an
-                        let newDevice = SmartDevice(name: inputText, type: .light)
+                        // Erstellt ein neues Gerät anhand der aktuellen Picker-Auswahl
+                        let newDevice = SmartDevice(name: inputText, type: selectedDeviceType)
                         devices.append(newDevice)
 
                         // Feedback-Text aktualisieren und Eingabe zurücksetzen
@@ -132,27 +155,74 @@ struct SmartHomeView: View {
                         .tint(.green)
                         .foregroundStyle(.black)
 
+                    // Schaltet zwischen Listen- und Grid-Ansicht um
+                    Toggle("Grid-Ansicht", isOn: $showGridView)
+                        .tint(.blue)
+                        .foregroundStyle(.black)
+
                     // Scrollbarer Bereich für alle Smart-Home-Geräte
                     ScrollView {
-                        VStack(spacing: 10) {
-                            // Listet alle Geräte über ihre Identität (id) auf
-                            ForEach(devices) { device in
-                                HStack {
-                                    // Gerätename
-                                    Text(device.name)
-                                        .font(.subheadline.weight(.semibold))
+                        if showGridView {
+                            // Erstellt GridRows per stride, ohne das Array zu verändern
+                            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                                ForEach(Array(stride(from: 0, to: devices.count, by: 2)), id: \.self) { startIndex in
+                                    GridRow {
+                                        // Erstes Gerät der Zeile
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            Text(devices[startIndex].name)
+                                                .font(.subheadline.weight(.semibold))
+                                            Text(devices[startIndex].type.rawValue)
+                                                .font(.caption)
+                                                .foregroundStyle(Color.black.opacity(0.65))
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 10)
+                                        .background(Color.white)
+                                        .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                                    Spacer()
-
-                                    // Gerätetyp als lesbarer rawValue-Text
-                                    Text(device.type.rawValue)
-                                        .font(.caption)
-                                        .foregroundStyle(Color.black.opacity(0.65))
+                                        // Zweites Gerät nur wenn Index gültig ist
+                                        if startIndex + 1 < devices.count {
+                                            VStack(alignment: .leading, spacing: 6) {
+                                                Text(devices[startIndex + 1].name)
+                                                    .font(.subheadline.weight(.semibold))
+                                                Text(devices[startIndex + 1].type.rawValue)
+                                                    .font(.caption)
+                                                    .foregroundStyle(Color.black.opacity(0.65))
+                                            }
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 10)
+                                            .background(Color.white)
+                                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                                        } else {
+                                            // Leere Zelle bei ungerader Geräteanzahl
+                                            Color.clear
+                                        }
+                                    }
                                 }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 10)
-                                .background(Color.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                            }
+                        } else {
+                            VStack(spacing: 10) {
+                                // Listet alle Geräte über ihre Identität (id) auf
+                                ForEach(devices) { device in
+                                    HStack {
+                                        // Gerätename
+                                        Text(device.name)
+                                            .font(.subheadline.weight(.semibold))
+
+                                        Spacer()
+
+                                        // Gerätetyp als lesbarer rawValue-Text
+                                        Text(device.type.rawValue)
+                                            .font(.caption)
+                                            .foregroundStyle(Color.black.opacity(0.65))
+                                    }
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 10)
+                                    .background(Color.white)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                }
                             }
                         }
                     }
