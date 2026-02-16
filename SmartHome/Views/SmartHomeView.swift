@@ -31,6 +31,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #294 – Geräte Array hinzufügen ]═══════╗
 // MARK: ║ SmartDevice-Array mit drei Startgeräten anlegen ║
 // MARK: ╚═════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #295 – Geräte auflisten ]═══════════════╗
+// MARK: ║ SmartDevice-Liste scrollbar mit ForEach anzeigen ║
+// MARK: ╚══════════════════════════════════════════════════╝
 
 struct SmartHomeView: View {
     // Liste der initialen Smart-Home-Geräte
@@ -112,6 +116,32 @@ struct SmartHomeView: View {
                     Toggle("Raumvorschau anzeigen", isOn: $showRoomPreview)
                         .tint(.green)
                         .foregroundStyle(.black)
+
+                    // Scrollbarer Bereich für alle Smart-Home-Geräte
+                    ScrollView {
+                        VStack(spacing: 10) {
+                            // Listet alle Geräte über ihre Identität (id) auf
+                            ForEach(devices) { device in
+                                HStack {
+                                    // Gerätename
+                                    Text(device.name)
+                                        .font(.subheadline.weight(.semibold))
+
+                                    Spacer()
+
+                                    // Gerätetyp als lesbarer rawValue-Text
+                                    Text(device.type.rawValue)
+                                        .font(.caption)
+                                        .foregroundStyle(Color.black.opacity(0.65))
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 10)
+                                .background(Color.white)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                            }
+                        }
+                    }
+                    .frame(maxHeight: 180)
                 }
                 .padding(18)
                 .background(.white.opacity(0.88))

@@ -23,15 +23,19 @@ import Foundation
 // MARK: ╔═══[ TASK #293 – Model erstellen ]════════════╗
 // MARK: ║ Enum DeviceType + Struct SmartDevice anlegen ║
 // MARK: ╚══════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #295 – Geräte auflisten ]══════╗
+// MARK: ║ DeviceType mit rawValue für Textausgabe ║
+// MARK: ╚═════════════════════════════════════════╝
 
 // Unterschiedliche Gerätetypen im Smart Home
-enum DeviceType {
+enum DeviceType: String {
     // Repräsentiert ein Lichtgerät
-    case light
+    case light = "Licht"
     // Repräsentiert ein Thermostatgerät
-    case thermostat
+    case thermostat = "Thermostat"
     // Repräsentiert ein Schlossgerät
-    case lock
+    case lock = "Schloss"
 }
 
 // Datenmodell für ein einzelnes Smart-Home-Gerät
