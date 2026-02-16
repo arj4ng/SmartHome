@@ -39,6 +39,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #305 – Komplexe Raumvorschau ]═════════════╗
 // MARK: ║ Path-basierte 3D-Raumdarstellung mit Geräte-Overlay ║
 // MARK: ╚═════════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #311 – Temperatur Anzeige ]═══════════════╗
+// MARK: ║ Thermostat in der Raumansicht als Gauge darstellen ║
+// MARK: ╚════════════════════════════════════════════════════╝
 
 struct RoomView: View {
     // Binding für den Sichtbarkeits-State aus der Parent-View
@@ -176,12 +180,26 @@ struct RoomView: View {
         HStack(spacing: 14) {
             ForEach(devices) { device in
                 if device.type == .thermostat {
-                    VStack(spacing: 4) {
-                        Image(systemName: "thermometer.medium")
-                            .imageScale(.large)
-                            .foregroundStyle(device.isOn ? .red : .black.opacity(0.55))
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(device.name)
                             .font(.caption2)
+                            .foregroundStyle(.black.opacity(0.75))
+
+                        Gauge(value: device.temperature, in: 10...30) {
+                            Text("Temperatur")
+                        } currentValueLabel: {
+                            Text("\(Int(device.temperature))°")
+                                .font(.caption2)
+                        }
+                        .gaugeStyle(.accessoryLinearCapacity)
+                        .tint(
+                            LinearGradient(
+                                colors: [.blue, .red],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: 120)
                     }
                 }
             }
