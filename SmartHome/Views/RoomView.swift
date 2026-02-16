@@ -31,10 +31,16 @@ import SwiftUI
 // MARK: ╔═══[ TASK #289 – Design Anpassungen ]═════╗
 // MARK: ║ RoomView mit Tiefe, Kontrast und Details ║
 // MARK: ╚══════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #303 – Raumvorschau implementieren ]══════╗
+// MARK: ║ Geräte im Raum gruppiert nach Typ visuell anzeigen ║
+// MARK: ╚════════════════════════════════════════════════════╝
 
 struct RoomView: View {
     // Binding für den Sichtbarkeits-State aus der Parent-View
     @Binding var isVisible: Bool
+    // Geräte-Liste zur reinen Anzeige
+    var devices: [SmartDevice]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -58,9 +64,50 @@ struct RoomView: View {
             Text("Raumvorschau")
                 .font(.headline)
 
-            // Platzhalter-Info für den Raum
-            Text("Wohnzimmer")
-                .font(.subheadline)
+            // Oberer Bereich: Lichtgeräte
+            HStack(spacing: 14) {
+                ForEach(devices) { device in
+                    if device.type == .light {
+                        VStack(spacing: 4) {
+                            Image(systemName: "lamp.ceiling.fill")
+                                .imageScale(.large)
+                                .foregroundStyle(device.isOn ? .yellow : .black.opacity(0.55))
+                            Text(device.name)
+                                .font(.caption2)
+                        }
+                    }
+                }
+            }
+
+            // Mittlerer Bereich: Thermostate
+            HStack(spacing: 14) {
+                ForEach(devices) { device in
+                    if device.type == .thermostat {
+                        VStack(spacing: 4) {
+                            Image(systemName: "thermometer.medium")
+                                .imageScale(.large)
+                                .foregroundStyle(device.isOn ? .red : .black.opacity(0.55))
+                            Text(device.name)
+                                .font(.caption2)
+                        }
+                    }
+                }
+            }
+
+            // Unterer Bereich: Türen/Schlösser
+            HStack(spacing: 14) {
+                ForEach(devices) { device in
+                    if device.type == .lock {
+                        VStack(spacing: 4) {
+                            Image(systemName: device.isLocked ? "lock.fill" : "lock.open.fill")
+                                .imageScale(.large)
+                                .foregroundStyle(device.isLocked ? .blue : .green)
+                            Text(device.name)
+                                .font(.caption2)
+                        }
+                    }
+                }
+            }
         }
         // Innenabstand für eine klar erkennbare Kachel
         .padding()
@@ -77,5 +124,12 @@ struct RoomView: View {
 }
 
 #Preview {
-    RoomView(isVisible: .constant(true))
+    RoomView(
+        isVisible: .constant(true),
+        devices: [
+            SmartDevice(name: "Wohnzimmerlicht", type: .light, isOn: true),
+            SmartDevice(name: "Heizung", type: .thermostat, isOn: true),
+            SmartDevice(name: "Haustür", type: .lock, isLocked: true)
+        ]
+    )
 }

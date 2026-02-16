@@ -146,7 +146,7 @@ struct SmartHomeView: View {
 
                     // RoomView wird nur angezeigt, wenn der Toggle aktiv ist
                     if showRoomPreview {
-                        RoomView(isVisible: $showRoomPreview)
+                        RoomView(isVisible: $showRoomPreview, devices: devices)
                     } else {
                         // Platzhalter bei ausgeblendeter Vorschau
                         Text("Raumvorschau ist ausgeblendet")
