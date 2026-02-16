@@ -61,6 +61,11 @@ struct SmartHomeView: View {
                 VStack(spacing: 14) {
                     // Eingabefeld für beliebigen Nutzertext
                     TextField("Text eingeben", text: $inputText)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .foregroundColor(.black)
                         .textFieldStyle(.roundedBorder)
 
                     // Übernimmt die aktuelle Eingabe in den Anzeige-State
@@ -72,7 +77,7 @@ struct SmartHomeView: View {
 
                     // Zeigt den zuletzt übernommenen Text unter dem Button
                     Text(displayedText.isEmpty ? "Noch kein Text hinzugefügt" : displayedText)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.black.opacity(0.6))
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     // MARK: ╔═══[ TASK #287 – RoomView ]══════════════╗
@@ -85,15 +90,18 @@ struct SmartHomeView: View {
                     } else {
                         // Platzhalter bei ausgeblendeter Vorschau
                         Text("Raumvorschau ist ausgeblendet")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.black.opacity(0.6))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
                     // Schaltet die Anzeige der RoomView ein oder aus
                     Toggle("Raumvorschau anzeigen", isOn: $showRoomPreview)
+                        .tint(.green)
+                        .foregroundStyle(.black)
                 }
                 .padding(18)
                 .background(.white.opacity(0.88))
+                .foregroundStyle(.black)
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 .shadow(color: .black.opacity(0.08), radius: 14, x: 0, y: 8)
             }
