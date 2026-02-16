@@ -27,6 +27,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #312 – Weitere Geräte ]═══════════════════╗
 // MARK: ║ Zusätzliche Gerätetypen in der Geräte-View steuern ║
 // MARK: ╚════════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #313 – Reagierende Icons ]════════════╗
+// MARK: ║ Icons über symbolEffect bei Aktionen animieren ║
+// MARK: ╚════════════════════════════════════════════════╝
 
 struct SmartDeviceView: View {
     // Binding auf ein einzelnes Gerät zum Anzeigen und Bearbeiten
@@ -39,6 +43,7 @@ struct SmartDeviceView: View {
                 Image(systemName: iconName)
                     .imageScale(.large)
                     .foregroundStyle(iconColor)
+                    .symbolEffect(.bounce, value: symbolTrigger)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(device.name)
@@ -105,6 +110,18 @@ struct SmartDeviceView: View {
         case .outlet: return device.isOn ? .orange : .gray
         case .fan: return device.isOn ? .cyan : .gray
         case .camera: return device.isOn ? .red : .gray
+        }
+    }
+
+    // Trigger für Symbol-Animation bei Statusänderungen
+    private var symbolTrigger: String {
+        switch device.type {
+        case .light, .outlet, .fan, .camera:
+            return "\(device.type.rawValue)-\(device.isOn)"
+        case .thermostat:
+            return "\(device.type.rawValue)-\(Int(device.temperature * 10))"
+        case .lock:
+            return "\(device.type.rawValue)-\(device.isLocked)"
         }
     }
 }
