@@ -35,6 +35,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #303 – Raumvorschau implementieren ]══════╗
 // MARK: ║ Geräte im Raum gruppiert nach Typ visuell anzeigen ║
 // MARK: ╚════════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #305 – Komplexe Raumvorschau ]═════════════╗
+// MARK: ║ Path-basierte 3D-Raumdarstellung mit Geräte-Overlay ║
+// MARK: ╚═════════════════════════════════════════════════════╝
 
 struct RoomView: View {
     // Binding für den Sichtbarkeits-State aus der Parent-View
@@ -64,62 +68,142 @@ struct RoomView: View {
             Text("Raumvorschau")
                 .font(.headline)
 
-            // Oberer Bereich: Lichtgeräte
-            HStack(spacing: 14) {
-                ForEach(devices) { device in
-                    if device.type == .light {
-                        VStack(spacing: 4) {
-                            Image(systemName: "lamp.ceiling.fill")
-                                .imageScale(.large)
-                                .foregroundStyle(device.isOn ? .yellow : .black.opacity(0.55))
-                            Text(device.name)
-                                .font(.caption2)
-                        }
-                    }
-                }
-            }
-
-            // Mittlerer Bereich: Thermostate
-            HStack(spacing: 14) {
-                ForEach(devices) { device in
-                    if device.type == .thermostat {
-                        VStack(spacing: 4) {
-                            Image(systemName: "thermometer.medium")
-                                .imageScale(.large)
-                                .foregroundStyle(device.isOn ? .red : .black.opacity(0.55))
-                            Text(device.name)
-                                .font(.caption2)
-                        }
-                    }
-                }
-            }
-
-            // Unterer Bereich: Türen/Schlösser
-            HStack(spacing: 14) {
-                ForEach(devices) { device in
-                    if device.type == .lock {
-                        VStack(spacing: 4) {
-                            Image(systemName: device.isLocked ? "lock.fill" : "lock.open.fill")
-                                .imageScale(.large)
-                                .foregroundStyle(device.isLocked ? .blue : .green)
-                            Text(device.name)
-                                .font(.caption2)
-                        }
-                    }
-                }
-            }
+            roomScene
         }
         // Innenabstand für eine klar erkennbare Kachel
         .padding()
         // Orange Hintergrund, damit die View eindeutig unterscheidbar ist
         .frame(maxWidth: .infinity)
-        .background(Color.orange.opacity(0.8))
+        .background(Color.orange.opacity(0.35))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(
             RoundedRectangle(cornerRadius: 12)
                 .stroke(Color.white.opacity(0.55), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.14), radius: 10, x: 0, y: 6)
+    }
+
+    // Zusammengesetzte Szene für die komplexe 3D-Raumvorschau
+    private var roomScene: some View {
+        ZStack {
+            backWall
+            floorPath
+            carpetPath
+            deviceOverlay
+        }
+        .frame(width: 350, height: 220)
+        .background(Color(UIColor.systemGroupedBackground))
+        .cornerRadius(12)
+        .shadow(radius: 5)
+    }
+
+    // Rückwand inklusive Seitenwand
+    private var backWall: some View {
+        RoundedRectangle(cornerRadius: 10)
+            .fill(Color(UIColor.systemGray5))
+            .frame(height: 200)
+            .overlay(
+                HStack {
+                    Spacer()
+                    Path { path in
+                        path.move(to: CGPoint(x: 10, y: 40))
+                        path.addLine(to: CGPoint(x: 60, y: 0))
+                        path.addLine(to: CGPoint(x: 60, y: 150))
+                        path.addLine(to: CGPoint(x: 10, y: 190))
+                        path.closeSubpath()
+                    }
+                    .fill(Color(UIColor.systemGray4))
+                    .frame(width: 70, height: 200)
+                }
+            )
+            .padding(.horizontal, 25)
+    }
+
+    // Bodenfläche
+    private var floorPath: some View {
+        Path { path in
+            path.move(to: CGPoint(x: 100, y: 170))
+            path.addLine(to: CGPoint(x: 300, y: 170))
+            path.addLine(to: CGPoint(x: 280, y: 210))
+            path.addLine(to: CGPoint(x: 50, y: 212))
+            path.closeSubpath()
+        }
+        .fill(Color(UIColor.systemGray4))
+    }
+
+    // Teppichfläche
+    private var carpetPath: some View {
+        Path { path in
+            path.move(to: CGPoint(x: 160, y: 170))
+            path.addLine(to: CGPoint(x: 270, y: 170))
+            path.addLine(to: CGPoint(x: 255, y: 195))
+            path.addLine(to: CGPoint(x: 145, y: 195))
+            path.closeSubpath()
+        }
+        .fill(Color.orange.opacity(0.45))
+    }
+
+    // Geräteebene im Raum
+    private var deviceOverlay: some View {
+        VStack(spacing: 8) {
+            lightsRow
+            thermostatsRow
+            Spacer()
+            locksRow
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+    }
+
+    private var lightsRow: some View {
+        HStack(spacing: 14) {
+            ForEach(devices) { device in
+                if device.type == .light {
+                    VStack(spacing: 4) {
+                        Image(systemName: "lamp.ceiling.fill")
+                            .imageScale(.large)
+                            .foregroundStyle(device.isOn ? .yellow : .black.opacity(0.55))
+                        Text(device.name)
+                            .font(.caption2)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var thermostatsRow: some View {
+        HStack(spacing: 14) {
+            ForEach(devices) { device in
+                if device.type == .thermostat {
+                    VStack(spacing: 4) {
+                        Image(systemName: "thermometer.medium")
+                            .imageScale(.large)
+                            .foregroundStyle(device.isOn ? .red : .black.opacity(0.55))
+                        Text(device.name)
+                            .font(.caption2)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private var locksRow: some View {
+        HStack(spacing: 14) {
+            ForEach(devices) { device in
+                if device.type == .lock {
+                    VStack(spacing: 4) {
+                        Image(systemName: device.isLocked ? "lock.fill" : "lock.open.fill")
+                            .imageScale(.large)
+                            .foregroundStyle(device.isLocked ? .blue : .green)
+                        Text(device.name)
+                            .font(.caption2)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 

@@ -51,6 +51,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #302 – Finales Hinzufügen ]══════════════════╗
 // MARK: ║ Neues Gerät aus Textfeld + ausgewähltem Typ erstellen ║
 // MARK: ╚═══════════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #304 – Löschen Funktionalität ]══╗
+// MARK: ║   Geräte per UI aus dem Array entfernen   ║
+// MARK: ╚═══════════════════════════════════════════╝
 
 struct SmartHomeView: View {
     // Liste der initialen Smart-Home-Geräte
@@ -73,6 +77,11 @@ struct SmartHomeView: View {
     @State private var showGridView: Bool = false
     // State für den aktuell ausgewählten Gerätetyp im Picker
     @State private var selectedDeviceType: DeviceType = .light
+
+    // Entfernt ein Gerät anhand seiner eindeutigen ID
+    private func removeDevice(_ device: SmartDevice) {
+        devices.removeAll { $0.id == device.id }
+    }
 
     var body: some View {
         ZStack {
@@ -178,6 +187,12 @@ struct SmartHomeView: View {
                                             Text(devices[startIndex].type.rawValue)
                                                 .font(.caption)
                                                 .foregroundStyle(Color.black.opacity(0.65))
+                                            Button(role: .destructive) {
+                                                removeDevice(devices[startIndex])
+                                            } label: {
+                                                Image(systemName: "trash")
+                                                    .font(.caption)
+                                            }
                                         }
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .padding(.horizontal, 12)
@@ -193,6 +208,12 @@ struct SmartHomeView: View {
                                                 Text(devices[startIndex + 1].type.rawValue)
                                                     .font(.caption)
                                                     .foregroundStyle(Color.black.opacity(0.65))
+                                                Button(role: .destructive) {
+                                                    removeDevice(devices[startIndex + 1])
+                                                } label: {
+                                                    Image(systemName: "trash")
+                                                        .font(.caption)
+                                                }
                                             }
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                             .padding(.horizontal, 12)
@@ -221,6 +242,11 @@ struct SmartHomeView: View {
                                         Text(device.type.rawValue)
                                             .font(.caption)
                                             .foregroundStyle(Color.black.opacity(0.65))
+                                        Button(role: .destructive) {
+                                            removeDevice(device)
+                                        } label: {
+                                            Image(systemName: "trash")
+                                        }
                                     }
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 10)
