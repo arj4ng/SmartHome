@@ -29,6 +29,8 @@ struct SmartHomeView: View {
     @State private var inputText: String = ""
     // State für den Text, der nach Button-Klick angezeigt wird
     @State private var displayedText: String = ""
+    // State für das Ein-/Ausblenden der Raumvorschau
+    @State private var showRoomPreview: Bool = true
 
     var body: some View {
         VStack(spacing: 16) {
@@ -49,6 +51,22 @@ struct SmartHomeView: View {
             // Zeigt den zuletzt übernommenen Text unter dem Button
             Text(displayedText)
                 .foregroundStyle(.secondary)
+
+            // MARK: ╔═══[ TASK #287 – RoomView ]══════════════╗
+            // MARK: ║ RoomView per Toggle anzeigen/ausblenden ║
+            // MARK: ╚═════════════════════════════════════════╝
+
+            // RoomView wird nur angezeigt, wenn der Toggle aktiv ist
+            if showRoomPreview {
+                RoomView(isVisible: $showRoomPreview)
+            } else {
+                // Platzhalter bei ausgeblendeter Vorschau
+                Text("Raumvorschau ist ausgeblendet")
+                    .foregroundStyle(.secondary)
+            }
+
+            // Schaltet die Anzeige der RoomView ein oder aus
+            Toggle("Raumvorschau anzeigen", isOn: $showRoomPreview)
         }
         // Innenabstand für die gesamte Task-UI
         .padding()
