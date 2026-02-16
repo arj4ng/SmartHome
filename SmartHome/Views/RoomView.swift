@@ -27,6 +27,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #288 – RoomView Binding ]═════════════╗
 // MARK: ║ Schließen der RoomView über Binding und Button ║
 // MARK: ╚════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #289 – Design Anpassungen ]═════╗
+// MARK: ║ RoomView mit Tiefe, Kontrast und Details ║
+// MARK: ╚══════════════════════════════════════════╝
 
 struct RoomView: View {
     // Binding für den Sichtbarkeits-State aus der Parent-View
@@ -42,8 +46,11 @@ struct RoomView: View {
                     isVisible = false
                 } label: {
                     Text("✕")
-                        .font(.headline)
+                        .font(.subheadline.bold())
                         .foregroundStyle(.primary)
+                        .frame(width: 28, height: 28)
+                        .background(.white.opacity(0.7))
+                        .clipShape(Circle())
                 }
             }
 
@@ -61,6 +68,11 @@ struct RoomView: View {
         .frame(maxWidth: .infinity)
         .background(Color.orange.opacity(0.8))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.white.opacity(0.55), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.14), radius: 10, x: 0, y: 6)
     }
 }
 

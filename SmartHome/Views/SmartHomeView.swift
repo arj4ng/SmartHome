@@ -23,6 +23,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #286 – Textfeld mit State ]═════╗
 // MARK: ║ Eingabe erfassen und per Button anzeigen ║
 // MARK: ╚══════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #289 – Design Anpassungen ]════════╗
+// MARK: ║ Gesamtbild durch visuelle Details aufwerten ║
+// MARK: ╚═════════════════════════════════════════════╝
 
 struct SmartHomeView: View {
     // State für die aktuelle Eingabe im Textfeld
@@ -33,43 +37,68 @@ struct SmartHomeView: View {
     @State private var showRoomPreview: Bool = true
 
     var body: some View {
-        VStack(spacing: 16) {
-            // Titel der Ansicht
-            Text("Smart Home")
-                .font(.largeTitle.bold())
+        ZStack {
+            // Sanfter Hintergrundverlauf für mehr Tiefe
+            LinearGradient(
+                colors: [Color.blue.opacity(0.12), Color.white, Color.orange.opacity(0.12)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
 
-            // Eingabefeld für beliebigen Nutzertext
-            TextField("Text eingeben", text: $inputText)
-                .textFieldStyle(.roundedBorder)
+            VStack(spacing: 18) {
+                // Titelbereich mit zusätzlicher Unterzeile für visuelle Hierarchie
+                VStack(spacing: 4) {
+                    Text("Smart Home")
+                        .font(.largeTitle.bold())
 
-            // Übernimmt die aktuelle Eingabe in den Anzeige-State
-            Button("Hinzufügen") {
-                displayedText = inputText
+                    Text("Steuerzentrale")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+
+                // Inhalt in einer Card mit Schatten für bessere Lesbarkeit
+                VStack(spacing: 14) {
+                    // Eingabefeld für beliebigen Nutzertext
+                    TextField("Text eingeben", text: $inputText)
+                        .textFieldStyle(.roundedBorder)
+
+                    // Übernimmt die aktuelle Eingabe in den Anzeige-State
+                    Button("Hinzufügen") {
+                        displayedText = inputText
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.blue)
+
+                    // Zeigt den zuletzt übernommenen Text unter dem Button
+                    Text(displayedText.isEmpty ? "Noch kein Text hinzugefügt" : displayedText)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    // MARK: ╔═══[ TASK #287 – RoomView ]══════════════╗
+                    // MARK: ║ RoomView per Toggle anzeigen/ausblenden ║
+                    // MARK: ╚═════════════════════════════════════════╝
+
+                    // RoomView wird nur angezeigt, wenn der Toggle aktiv ist
+                    if showRoomPreview {
+                        RoomView(isVisible: $showRoomPreview)
+                    } else {
+                        // Platzhalter bei ausgeblendeter Vorschau
+                        Text("Raumvorschau ist ausgeblendet")
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    // Schaltet die Anzeige der RoomView ein oder aus
+                    Toggle("Raumvorschau anzeigen", isOn: $showRoomPreview)
+                }
+                .padding(18)
+                .background(.white.opacity(0.88))
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .shadow(color: .black.opacity(0.08), radius: 14, x: 0, y: 8)
             }
-            .buttonStyle(.borderedProminent)
-
-            // Zeigt den zuletzt übernommenen Text unter dem Button
-            Text(displayedText)
-                .foregroundStyle(.secondary)
-
-            // MARK: ╔═══[ TASK #287 – RoomView ]══════════════╗
-            // MARK: ║ RoomView per Toggle anzeigen/ausblenden ║
-            // MARK: ╚═════════════════════════════════════════╝
-
-            // RoomView wird nur angezeigt, wenn der Toggle aktiv ist
-            if showRoomPreview {
-                RoomView(isVisible: $showRoomPreview)
-            } else {
-                // Platzhalter bei ausgeblendeter Vorschau
-                Text("Raumvorschau ist ausgeblendet")
-                    .foregroundStyle(.secondary)
-            }
-
-            // Schaltet die Anzeige der RoomView ein oder aus
-            Toggle("Raumvorschau anzeigen", isOn: $showRoomPreview)
+            .padding()
         }
-        // Innenabstand für die gesamte Task-UI
-        .padding()
     }
 }
 
