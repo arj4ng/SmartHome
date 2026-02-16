@@ -55,10 +55,18 @@ import SwiftUI
 // MARK: ╔═══[ TASK #304 – Löschen Funktionalität ]══╗
 // MARK: ║   Geräte per UI aus dem Array entfernen   ║
 // MARK: ╚═══════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #309 – SmartDevice View ]════════════╗
+// MARK: ║ SmartDeviceView in Liste und Grid integrieren ║
+// MARK: ╚═══════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #310 – SmartDevice View anzeigen ]═══════╗
+// MARK: ║ ForEach mit Binding und SmartDeviceView verwenden ║
+// MARK: ╚═══════════════════════════════════════════════════╝
 
 struct SmartHomeView: View {
     // Liste der initialen Smart-Home-Geräte
-    @State private var devices: [SmartDevice] = [
+    @State private var smartDevices: [SmartDevice] = [
         // Lichtgerät im Wohnzimmer
         SmartDevice(name: "Wohnzimmerlicht", type: .light),
         // Thermostat für die Heizung
@@ -79,41 +87,47 @@ struct SmartHomeView: View {
     @State private var selectedDeviceType: DeviceType = .light
 
     // Entfernt ein Gerät anhand seiner eindeutigen ID
-    private func removeDevice(_ device: SmartDevice) {
-        devices.removeAll { $0.id == device.id }
+    private func removeDevice(withId id: UUID) {
+        smartDevices.removeAll { $0.id == id }
     }
 
     var body: some View {
         ZStack {
-            // Sanfter Hintergrundverlauf für mehr Tiefe
+            // Kontrastreicher, heller Hintergrund für bessere Lesbarkeit
             LinearGradient(
-                colors: [Color.blue.opacity(0.12), Color.white, Color.orange.opacity(0.12)],
+                colors: [Color(red: 0.90, green: 0.94, blue: 0.99), Color(red: 0.96, green: 0.97, blue: 0.99)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
 
-            VStack(spacing: 18) {
-                // Titelbereich mit zusätzlicher Unterzeile für visuelle Hierarchie
-                VStack(spacing: 4) {
-                    Text("Smart Home")
-                        .font(.largeTitle.bold())
+            ScrollView {
+                VStack(spacing: 18) {
+                    // Titelbereich mit zusätzlicher Unterzeile für visuelle Hierarchie
+                    VStack(spacing: 4) {
+                        Text("Smart Home")
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(Color.black.opacity(0.9))
 
-                    Text("Steuerzentrale")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+                        Text("Steuerzentrale")
+                            .font(.subheadline)
+                            .foregroundStyle(Color.black.opacity(0.7))
+                    }
 
-                // Inhalt in einer Card mit Schatten für bessere Lesbarkeit
-                VStack(spacing: 14) {
+                    // Inhalte frei auf der Seite ohne begrenzende Card
+                    VStack(spacing: 14) {
                     // Eingabefeld für beliebigen Nutzertext
                     TextField("Text eingeben", text: $inputText)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
-                        .background(.white)
+                        .background(Color.white)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.black.opacity(0.15), lineWidth: 1)
+                        )
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                         .foregroundColor(.black)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.plain)
 
                     // Picker für die Auswahl des Gerätetyps
                     Picker("Gerätetyp", selection: $selectedDeviceType) {
@@ -125,6 +139,16 @@ struct SmartHomeView: View {
                         }
                     }
                     .pickerStyle(.menu)
+                    .tint(.black)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.white)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.black.opacity(0.15), lineWidth: 1)
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
 
                     // Fügt ein neues Gerät mit Name aus Textfeld und Typ aus Picker hinzu
                     Button("Hinzufügen") {
@@ -135,7 +159,7 @@ struct SmartHomeView: View {
 
                         // Erstellt ein neues Gerät anhand der aktuellen Picker-Auswahl
                         let newDevice = SmartDevice(name: inputText, type: selectedDeviceType)
-                        devices.append(newDevice)
+                        smartDevices.append(newDevice)
 
                         // Feedback-Text aktualisieren und Eingabe zurücksetzen
                         displayedText = "Gerät „\(inputText)“ als \(selectedDeviceType.rawValue) hinzugefügt"
@@ -146,7 +170,7 @@ struct SmartHomeView: View {
 
                     // Zeigt den zuletzt übernommenen Text unter dem Button
                     Text(displayedText.isEmpty ? "Noch kein Text hinzugefügt" : displayedText)
-                        .foregroundStyle(Color.black.opacity(0.6))
+                        .foregroundStyle(Color.black.opacity(0.78))
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     // MARK: ╔═══[ TASK #287 – RoomView ]══════════════╗
@@ -155,11 +179,11 @@ struct SmartHomeView: View {
 
                     // RoomView wird nur angezeigt, wenn der Toggle aktiv ist
                     if showRoomPreview {
-                        RoomView(isVisible: $showRoomPreview, devices: devices)
+                        RoomView(isVisible: $showRoomPreview, devices: smartDevices)
                     } else {
                         // Platzhalter bei ausgeblendeter Vorschau
                         Text("Raumvorschau ist ausgeblendet")
-                            .foregroundStyle(Color.black.opacity(0.6))
+                            .foregroundStyle(Color.black.opacity(0.78))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
@@ -167,28 +191,40 @@ struct SmartHomeView: View {
                     Toggle("Raumvorschau anzeigen", isOn: $showRoomPreview)
                         .tint(.green)
                         .foregroundStyle(.black)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(Color.white)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.black.opacity(0.12), lineWidth: 1)
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
 
                     // Schaltet zwischen Listen- und Grid-Ansicht um
                     Toggle("Grid-Ansicht", isOn: $showGridView)
                         .tint(.blue)
                         .foregroundStyle(.black)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(Color.white)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.black.opacity(0.12), lineWidth: 1)
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                    // Scrollbarer Bereich für alle Smart-Home-Geräte
-                    ScrollView {
+                    // Gerätebereich ohne feste Rahmenhöhe, damit genug Platz vorhanden ist
+                    VStack(spacing: 10) {
                         if showGridView {
                             // Erstellt GridRows per stride, ohne das Array zu verändern
                             Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-                                ForEach(Array(stride(from: 0, to: devices.count, by: 2)), id: \.self) { startIndex in
+                                ForEach(Array(stride(from: 0, to: smartDevices.count, by: 2)), id: \.self) { startIndex in
                                     GridRow {
                                         // Erstes Gerät der Zeile
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            Text(devices[startIndex].name)
-                                                .font(.subheadline.weight(.semibold))
-                                            Text(devices[startIndex].type.rawValue)
-                                                .font(.caption)
-                                                .foregroundStyle(Color.black.opacity(0.65))
+                                        VStack(alignment: .trailing, spacing: 6) {
+                                            SmartDeviceView(device: $smartDevices[startIndex])
                                             Button(role: .destructive) {
-                                                removeDevice(devices[startIndex])
+                                                removeDevice(withId: smartDevices[startIndex].id)
                                             } label: {
                                                 Image(systemName: "trash")
                                                     .font(.caption)
@@ -198,18 +234,18 @@ struct SmartHomeView: View {
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 10)
                                         .background(Color.white)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .stroke(Color.black.opacity(0.10), lineWidth: 1)
+                                        )
                                         .clipShape(RoundedRectangle(cornerRadius: 10))
 
                                         // Zweites Gerät nur wenn Index gültig ist
-                                        if startIndex + 1 < devices.count {
-                                            VStack(alignment: .leading, spacing: 6) {
-                                                Text(devices[startIndex + 1].name)
-                                                    .font(.subheadline.weight(.semibold))
-                                                Text(devices[startIndex + 1].type.rawValue)
-                                                    .font(.caption)
-                                                    .foregroundStyle(Color.black.opacity(0.65))
+                                        if startIndex + 1 < smartDevices.count {
+                                            VStack(alignment: .trailing, spacing: 6) {
+                                                SmartDeviceView(device: $smartDevices[startIndex + 1])
                                                 Button(role: .destructive) {
-                                                    removeDevice(devices[startIndex + 1])
+                                                    removeDevice(withId: smartDevices[startIndex + 1].id)
                                                 } label: {
                                                     Image(systemName: "trash")
                                                         .font(.caption)
@@ -219,6 +255,10 @@ struct SmartHomeView: View {
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 10)
                                             .background(Color.white)
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 10)
+                                                    .stroke(Color.black.opacity(0.10), lineWidth: 1)
+                                            )
                                             .clipShape(RoundedRectangle(cornerRadius: 10))
                                         } else {
                                             // Leere Zelle bei ungerader Geräteanzahl
@@ -228,43 +268,31 @@ struct SmartHomeView: View {
                                 }
                             }
                         } else {
-                            VStack(spacing: 10) {
-                                // Listet alle Geräte über ihre Identität (id) auf
-                                ForEach(devices) { device in
-                                    HStack {
-                                        // Gerätename
-                                        Text(device.name)
-                                            .font(.subheadline.weight(.semibold))
-
-                                        Spacer()
-
-                                        // Gerätetyp als lesbarer rawValue-Text
-                                        Text(device.type.rawValue)
-                                            .font(.caption)
-                                            .foregroundStyle(Color.black.opacity(0.65))
-                                        Button(role: .destructive) {
-                                            removeDevice(device)
-                                        } label: {
-                                            Image(systemName: "trash")
-                                        }
+                            // Listet alle Geräte über Bindings auf
+                            ForEach($smartDevices) { $device in
+                                HStack(alignment: .top, spacing: 8) {
+                                    SmartDeviceView(device: $device)
+                                    Button(role: .destructive) {
+                                        removeDevice(withId: device.id)
+                                    } label: {
+                                        Image(systemName: "trash")
                                     }
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 10)
-                                    .background(Color.white)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
                                 }
                             }
                         }
                     }
-                    .frame(maxHeight: 180)
+                    .padding(10)
+                    .background(Color.white.opacity(0.92))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.black.opacity(0.10), lineWidth: 1)
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .foregroundStyle(.black)
                 }
-                .padding(18)
-                .background(.white.opacity(0.88))
-                .foregroundStyle(.black)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .shadow(color: .black.opacity(0.08), radius: 14, x: 0, y: 8)
+                .padding()
             }
-            .padding()
         }
     }
 }
