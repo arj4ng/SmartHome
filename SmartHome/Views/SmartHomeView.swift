@@ -35,6 +35,10 @@ import SwiftUI
 // MARK: ╔═══[ TASK #295 – Geräte auflisten ]═══════════════╗
 // MARK: ║ SmartDevice-Liste scrollbar mit ForEach anzeigen ║
 // MARK: ╚══════════════════════════════════════════════════╝
+//
+// MARK: ╔═══[ TASK #296 – Hinzufügen Button ]═════════╗
+// MARK: ║ Button fügt neues Light-Gerät ins Array ein ║
+// MARK: ╚═════════════════════════════════════════════╝
 
 struct SmartHomeView: View {
     // Liste der initialen Smart-Home-Geräte
@@ -86,9 +90,20 @@ struct SmartHomeView: View {
                         .foregroundColor(.black)
                         .textFieldStyle(.roundedBorder)
 
-                    // Übernimmt die aktuelle Eingabe in den Anzeige-State
+                    // Fügt ein neues Light-Gerät mit dem Eingabetext als Namen hinzu
                     Button("Hinzufügen") {
-                        displayedText = inputText
+                        // Verhindert leere Gerätenamen
+                        guard !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                            return
+                        }
+
+                        // Erstellt ein neues Lichtgerät und hängt es an die Liste an
+                        let newDevice = SmartDevice(name: inputText, type: .light)
+                        devices.append(newDevice)
+
+                        // Feedback-Text aktualisieren und Eingabe zurücksetzen
+                        displayedText = "Gerät „\(inputText)“ hinzugefügt"
+                        inputText = ""
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.blue)
